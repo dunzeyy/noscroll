@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "minEngine": 1,
   "services": {
     "instagram": {
@@ -35,9 +35,7 @@
           "kind": "route-block",
           "label": "Block Reels",
           "patterns": [
-            "^/reels(/|$)",
-            "^/reels/audio/",
-            "^/reels/video/"
+            "^/reels?(/|\\?|$)"
           ],
           "redirect": "/",
           "defaultEnabled": true
@@ -47,7 +45,8 @@
           "label": "Block Reels tray in feed",
           "selectors": [
             "section:has(div > a[href^='/reels/'])",
-            "article:has(a[href^='/reels/'][role='link'])"
+            "article:has(a[href^='/reels/'][role='link'])",
+            "article:has(a[href^='/reel/'][role='link'])"
           ],
           "observe": true,
           "probe": {
@@ -194,5 +193,5 @@
       ]
     }
   },
-  "signature": "dWQLuaMCtJLdg5so7yGuqT6zXbgt5Nf7wWBDe53Mp+cSeDED5ebqVTVZilVJswjbxGyWN1hoAC23uW1XN7JeCg=="
+  "signature": "hzWqXmmQ9P0p8iiyZaxeq6YjZmzA9BP69MNfxxfCgQ5AEkmivirynk4OpwvM504lWgepkMUjUBsWOI5kF1mKBw=="
 }

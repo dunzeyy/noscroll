@@ -1,0 +1,55 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify bundled rules
+        run: |
+          node tools/sign-bundle.mjs verify rules/*.json
+          cmp keys/rules-signing.pub.raw ios/NoScroll/Resources/rules-signing.pub.raw
+          for rule in rules/*.json; do
+            cmp "$rule" "ios/NoScroll/Resources/Rules/$(basename "$rule")"
+          done
+          swift tools/verify-canonical.swift
+      - name: Run core tests
+        run: cd ios/NoScrollCore && swift test
+      - name: Build device app
+        run: |
+          xcodebuild -project ios/NoScroll.xcodeproj -scheme NoScroll \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/NoScrollBuild" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package unsigned IPA for sideloading
+        run: |
+          APP="$RUNNER_TEMP/NoScrollBuild/Build/Products/Release-iphoneos/NoScroll.app"
+          test -d "$APP"
+          test ! -e "$APP/publik-app-token.txt"
+          if /usr/libexec/PlistBuddy -c 'Print :PublikGateMode' "$APP/Info.plist" 2>/dev/null; then
+            echo "Unexpected account gate setting"
+            exit 1
+          fi
+          test -f "$APP/NoScroll"
+          xcrun lipo -verify_arch arm64 "$APP/NoScroll"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          ditto "$APP" "$RUNNER_TEMP/ipa/Payload/NoScroll.app"
+          cd "$RUNNER_TEMP/ipa"
+          zip -q -r -y -X "$RUNNER_TEMP/NoScroll.ipa" Payload
+          unzip -t "$RUNNER_TEMP/NoScroll.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NoScroll-IPA
+          path: ${{ runner.temp }}/NoScroll.ipa
+          if-no-files-found: error

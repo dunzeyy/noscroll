@@ -51,7 +51,7 @@ describe('rewrite()', () => {
 describe('Instagram route blocks', () => {
   it('blocks every reels route', () => {
     const res = compile(igReels.patterns);
-    for (const p of ['/reels/', '/reels', '/reels/audio/123/', '/reels/video/456/']) {
+    for (const p of ['/reels/', '/reels', '/reels/audio/123/', '/reels/video/456/', '/reel/Cabc123/', '/reels?tab=1']) {
       expect(matchesAny(p, res), p).toBe(true);
     }
   });
@@ -89,5 +89,22 @@ describe('isolated player', () => {
     const res = compile(igIsolate.patterns);
     expect(matchesAny('/', res)).toBe(false);
     expect(matchesAny('/direct/inbox/', res)).toBe(false);
+  });
+});
+
+describe('TikTok video feeds', () => {
+  const bundle = JSON.parse(readFileSync(join(ROOT, 'rules/tiktok.json'), 'utf8')) as RuleBundle;
+  const surfaces = bundle.services.tiktok.surfaces;
+  const routes = Object.values(surfaces).filter((surface): surface is RouteBlockSurface => surface.kind === 'route-block' && surface.defaultEnabled === true);
+
+  it('blocks feeds and video pages by default without blocking messages or profiles', () => {
+    const patterns = routes.flatMap((surface) => compile(surface.patterns));
+    for (const path of ['/', '/?lang=en', '/foryou', '/following', '/friends', '/explore', '/live', '/@person/video/123']) {
+      expect(matchesAny(path, patterns), path).toBe(true);
+    }
+    for (const path of ['/messages', '/@person', '/login', '/signup', '/passport/login']) {
+      expect(matchesAny(path, patterns), path).toBe(false);
+    }
+    expect(routes.every((surface) => surface.redirect === '/messages')).toBe(true);
   });
 });

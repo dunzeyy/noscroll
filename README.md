@@ -1,8 +1,8 @@
-# NoScroll
+# NoScroll (privacy fork)
 
 ![NoScroll — the home screen, the setup screen, and Instagram with no Reels tab](docs/img/hero.jpg)
 
-**Use Instagram and YouTube without short-form video.** Free, open source, no paywall, no ads,
+**Use Instagram, YouTube and TikTok with short-form video blocked.** Free, open source, no paywall, no ads,
 no analytics.
 
 NoScroll removes Reels, Shorts, Explore and algorithmically suggested content — and keeps the
@@ -12,7 +12,7 @@ friend sends you a reel you can watch *that* video. You just can't scroll to the
 Eight services: **Instagram** and **YouTube** are probe-verified against the live sites;
 **X, TikTok, Facebook, LinkedIn, Snapchat** and **Reddit** ship as beta and are labelled so in
 the app. The iOS App Store build (`APP_STORE_BUILD` in `ios/Config/App.xcconfig`) ships only Instagram,
-YouTube, TikTok, Facebook and LinkedIn, with no BETA label; for TikTok, Facebook and LinkedIn it shows only
+YouTube, TikTok, Facebook and LinkedIn, with no BETA label; for Facebook and LinkedIn it shows only
 the blocks that work by address. It leaves out X, Reddit and Snapchat (on a phone, Snapchat's web site only
 says to use a computer).
 
@@ -74,7 +74,7 @@ runtime with a three-tier fallback — remote → cached → baked into the bina
 launch with no network still blocks, and an upstream redesign is fixed in minutes instead of an
 App Store review cycle.
 
-Every rule declares `expectMin`. The engine counts what it actually matched and reports anomalies,
+Some rules declare `expectMin`. The engine counts what it actually matched and reports anomalies,
 so a rotted selector raises an alert before a user notices.
 
 **Rules are open to pull requests.** If Instagram changes something and NoScroll starts leaking,
@@ -112,13 +112,10 @@ cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug
 cd probe && pnpm install && pnpm exec playwright install chromium && pnpm probe
 ```
 
-Rule bundles are signed with ed25519. The public key is committed
-(`keys/rules-signing.pub.pem`, `keys/rules-signing.pub.raw`, and the same 32
-bytes in `ios/NoScroll/Resources/rules-signing.pub.raw`). The private key is
-only in the repo secret `RULES_SIGNING_KEY`. Change a bundle in `rules/`, push,
-and the `Sign rule bundles` workflow signs every bundle, copies them into the
-iOS and Android resources and commits the result. Remote bundles served from
-`rules.noscroll.app` must be signed with the same key.
+The iOS app verifies the bundled rules against the fork's Ed25519 public key.
+Rules are packaged with the app and never downloaded at runtime. The public
+key is committed. Sign changes locally with the matching private key, then
+copy the signed rules into both apps using the sync script.
 
 ```bash
 node tools/sign-bundle.mjs verify rules/*.json   # checks against the committed public key
@@ -155,24 +152,22 @@ Verified against the real login page by the live probe, not just in a test DOM.
 
 ## Privacy
 
-Two tiers, stated precisely, because vagueness here is what makes people call a wrapper a phishing
-app:
+This fork removes the Publik account, credential creation and usage reporting.
+No app registration, remote rule fetching or app analytics is required.
+Social sites connect directly to their own services. Diagnostic messages are
+local to debug builds. See [the privacy policy](docs/PRIVACY.md).
 
-1. **Platform session cookies never leave your device.** There is no backend, no proxy, and no
-   server-side cache of anything you look at. The repo is public, so this is auditable rather than
-   a promise.
-2. **Rule-health telemetry is opt-in and anonymous.** It reports `{ruleId, expected, actual,
-   bundleVersion}` — never a URL, never page content. See
-   [`engine/src/bridge.ts`](engine/src/bridge.ts).
-3. **Sign in with publik.** The app uses Sign in with publik (`PUBLIK_GATE_MODE`: `required` opens
-   the app with it, `optional` puts it in Settings), and after sign-in counts its users with two
-   events (`app_opened`, `active_session`) — never a URL, never page content. See
-   [docs/PRIVACY.md](docs/PRIVACY.md#tier-3--sign-in-with-publik-and-usage-counting).
+## iPhone sideloading
 
-No analytics SDK. No ad pixel. No crash reporter carrying identifiers. No tracking on the website
-or the legal pages.
+Open Actions in the fork and run **Build iOS IPA**. Download the resulting
+NoScroll IPA artifact, extract the ZIP and import the IPA into your sideloading
+tool. The tool must sign the app for your device. iOS 17 or newer is required.
 
-Full detail: [docs/PRIVACY.md](docs/PRIVACY.md).
+Instagram Reels, YouTube Shorts and TikTok feeds are blocked by default.
+TikTok opens Messages. Individual TikTok video pages are also blocked by a
+separate switch. Snapchat is excluded from the default iPhone build because
+its mobile web client is not supported. Blocking applies inside NoScroll's
+browser and the original native social apps are unaffected.
 
 ---
 

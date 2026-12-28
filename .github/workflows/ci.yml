@@ -21,7 +21,7 @@ jobs:
       - name: The apps ship the engine built from engine/src
         run: |
           for f in ios/NoScroll/Resources/noscroll.js android/app/src/main/assets/noscroll.js; do
-            cmp -s engine/dist/noscroll.js "$f" || { echo "::error::$f is not the engine built from engine/src. A push to signin-gate runs the Sign rule bundles workflow, which rebuilds and commits it (or run node tools/sync-engine.mjs)."; exit 1; }
+            cmp -s engine/dist/noscroll.js "$f" || { echo "::error::$f is not the engine built from engine/src. Run node tools/sync-engine.mjs."; exit 1; }
           done
 
   youtube-live:
@@ -75,7 +75,7 @@ jobs:
         run: |
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
           cd ios
-          # The app compiles the NoScrollCore sources into its own module (ServiceLinks, PublikPoll, ...).
+          # The app compiles the NoScrollCore sources into its own module (ServiceLinks, ...).
           xcrun swiftc -typecheck -target arm64-apple-ios17.0 -sdk "$SDK" \
             NoScroll/Core/*.swift NoScroll/Web/*.swift NoScrollCore/Sources/NoScrollCore/*.swift
           # NoScroll/Shield imports NoScrollCore (a Swift package). Build that

@@ -55,7 +55,6 @@ struct HomeView: View {
         // A widget tap lands here: select that service and open it straight
         // away, so the shortcut is one tap rather than two.
         .onChange(of: state.pendingService) { _, id in openPending(id) }
-        // A tap that came while Sign in with publik was on screen is already set.
         .onAppear { openPending(state.pendingService) }
     }
 

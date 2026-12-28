@@ -24,15 +24,6 @@ struct WelcomeScreen: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .padding(.horizontal, 16)
-                    #if PUBLIK_TEST_HOOKS
-                    .background {
-                        GeometryReader { g in
-                            Color.clear
-                                .onAppear { LayoutProbe.titleY = g.frame(in: .global).minY }
-                                .onChange(of: g.frame(in: .global).minY) { _, y in LayoutProbe.titleY = y }
-                        }
-                    }
-                    #endif
                     .padding(.top, 12)
 
                 Spacer()

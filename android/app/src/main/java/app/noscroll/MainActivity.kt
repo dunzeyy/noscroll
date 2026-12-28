@@ -9,8 +9,6 @@ import android.widget.Button
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import app.noscroll.publik.Publik
-import app.noscroll.publik.PublikGateView
 import app.noscroll.shield.ShieldSettings
 import app.noscroll.shield.StatusActivity
 import app.noscroll.web.EngineInjector
@@ -51,28 +49,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Sign in with publik (publik/Publik.kt). Required mode: it comes first, and NoScroll's own
-        // screen starts only after the gate lets the person through. Optional mode: no wall; it is
-        // on the Status screen, and a device that is already signed in starts usage counting.
-        Publik.watchForeground(application)
-        Publik.launchArguments = Publik.launchArgumentsFrom(intent?.extras)
-        // Signed in earlier in this process (for example, the Shield's "open" button or a recreated
-        // activity): go straight to the app; the gate does not show again.
-        if (Publik.signedInThisProcess) {
-            startApp()
-            return
-        }
-        if (Publik.GATE_OPTIONAL) {
-            startApp()
-            lifecycleScope.launch { Publik.resume(this@MainActivity) }
-            return
-        }
-        val gate = PublikGateView(this)
-        setContentView(gate.view)
-        lifecycleScope.launch {
-            Publik.ensureSignedIn(this@MainActivity, gate)
-            startApp()
-        }
+        startApp()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -162,7 +139,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        if (!::cookieJar.isInitialized) return // still on Sign in with publik
+        if (!::cookieJar.isInitialized) return
         // Persist the outgoing session before anything else can touch the
         // process-global jar.
         cookieJar.currentAccountId()?.let { cookieJar.save(it) }

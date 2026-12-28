@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "minEngine": 1,
   "services": {
     "tiktok": {
@@ -17,12 +17,12 @@
       "surfaces": {
         "for-you": {
           "kind": "route-block",
-          "label": "Block For You",
+          "label": "Block For You & following feeds",
           "patterns": [
-            "^/foryou",
-            "^/?$"
+            "^/(foryou|following|friends|recommend)(/|\\?|$)",
+            "^/?(\\?.*)?$"
           ],
-          "redirect": "/following",
+          "redirect": "/messages",
           "defaultEnabled": true
         },
         "explore": {
@@ -31,7 +31,7 @@
           "patterns": [
             "^/explore"
           ],
-          "redirect": "/following",
+          "redirect": "/messages",
           "defaultEnabled": true
         },
         "live": {
@@ -40,7 +40,7 @@
           "patterns": [
             "^/live"
           ],
-          "redirect": "/following",
+          "redirect": "/messages",
           "defaultEnabled": true
         },
         "feed-videos": {
@@ -62,7 +62,6 @@
           "defaultEnabled": false,
           "allow": [
             "^/messages",
-            "^/following",
             "^/@"
           ]
         },
@@ -70,9 +69,19 @@
           "kind": "style",
           "label": "Grayscale",
           "css": "html { filter: grayscale(1) !important; }"
+        },
+        "video-pages": {
+          "kind": "route-block",
+          "label": "Block video pages",
+          "patterns": [
+            "^/@[^/]+/video(/|\\?|$)",
+            "^/v(/|\\?|$)"
+          ],
+          "redirect": "/messages",
+          "defaultEnabled": true
         }
       }
     }
   },
-  "signature": "GEG6fCJrUX4VF4JTXJs3WjXmCWb+oKGkFRDAE3kDaPLSviOKkxRV3GM9jqfv1Y2js+gBpuDaru2y4Dr2NzRgBQ=="
+  "signature": "qhwE6PaPbk1YtoL/WW4Ege1cXATQe5KrdFtSMWfGJxC6oTOsRqd+rcHTlWwzoPEDvywgd8OJbeEpsVaqSLboBg=="
 }

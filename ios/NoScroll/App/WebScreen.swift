@@ -64,7 +64,7 @@ struct WebScreen: View {
 
     @ViewBuilder
     private var container: some View {
-        if let raw = state.rawBundles[service.id] {
+        if let raw = state.rawBundles[service.id], !state.engineSource.isEmpty {
             WebViewContainer(
                 service: service,
                 engineSource: state.engineSource,

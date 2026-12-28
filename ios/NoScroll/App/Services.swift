@@ -60,9 +60,9 @@ extension AppState {
     static var isAppStoreBuild: Bool { appStoreBuild }
     static let notInStoreBuild: Set<String> = ["x", "reddit", "snapchat"]
 
-    /// The App Store build shows, for these services, only the switches that block by address (route rules):
+    /// The App Store build shows, for Facebook and LinkedIn, only the switches that block by address (route rules):
     /// they are reliable. Their page-part rules are not confirmed on the live sites, so they are off and have no switch.
-    static let addressOnlyInStoreBuild: Set<String> = ["tiktok", "facebook", "linkedin"]
+    static let addressOnlyInStoreBuild: Set<String> = ["facebook", "linkedin"]
     static let addressKinds: Set<String> = ["route-block", "route-rewrite", "route-allow-only"]
 
     /// The services of this build: every service, less `notInStoreBuild` in the App Store build.
@@ -86,7 +86,7 @@ extension AppState {
                 symbol: "xmark", isBeta: true),
 
         Service(id: "tiktok", name: "TikTok",
-                home: URL(string: "https://www.tiktok.com/following")!,
+                home: URL(string: "https://www.tiktok.com/messages")!,
                 tint: Color(hex: 0x25F4EE), tintDark: Color(hex: 0xFE2C55),
                 symbol: "music.note", isBeta: true),
 

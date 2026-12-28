@@ -25,17 +25,17 @@ final class AppState: ObservableObject {
     private let settingsKey = "noscroll.settings"
     private let onboardedKey = "noscroll.onboarded"
 
-    /// The full name in the app's own screens ("publik NoScroll"): the Info.plist key
+    /// The full name in the app's own screens ("NoScroll"): the Info.plist key
     /// AppFullName, from APP_NAME in ios/Config/App.xcconfig.
     static let appName = (Bundle.main.object(forInfoDictionaryKey: "AppFullName") as? String)
-        ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "publik NoScroll"
+        ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "NoScroll"
 
     /// The short name under the icon and in the widget gallery ("NoScroll"):
     /// CFBundleDisplayName, from APP_DISPLAY_NAME. Use it where the user must find
     /// the app by the name iOS shows.
     static let homeScreenName = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "NoScroll"
 
-    /// "publik NoScroll 0.1.5 (6)": the full name, the release version and the build number, for Settings.
+    /// "NoScroll 0.1.5 (6)": the full name, the release version and the build number, for Settings.
     static let versionLine: String = {
         let info = Bundle.main.infoDictionary ?? [:]
         let version = info["CFBundleShortVersionString"] as? String ?? "?"
@@ -154,7 +154,7 @@ final class AppState: ObservableObject {
     }
 
     /// Bundles are ed25519-signed and verified here, before anything is injected.
-    /// The same check runs against a remotely-fetched bundle in RuleStore.
+    /// Only the bundled rules are loaded.
     private func loadBundles() {
         guard let keyURL = Bundle.main.url(forResource: "rules-signing.pub", withExtension: "raw"),
               let keyData = try? Data(contentsOf: keyURL)
@@ -166,8 +166,7 @@ final class AppState: ObservableObject {
         let store: RuleStore
         do {
             store = try RuleStore(
-                publicKeyRaw: keyData,
-                remoteURL: URL(string: "https://rules.noscroll.app/v1/")!
+                publicKeyRaw: keyData
             )
         } catch {
             loadError = "bad signing key: \(error.localizedDescription)"
