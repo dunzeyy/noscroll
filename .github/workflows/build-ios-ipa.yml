@@ -42,7 +42,7 @@ jobs:
             exit 1
           fi
           test -f "$APP/NoScroll"
-          xcrun lipo -verify_arch arm64 "$APP/NoScroll"
+          xcrun lipo "$APP/NoScroll" -verify_arch arm64
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           ditto "$APP" "$RUNNER_TEMP/ipa/Payload/NoScroll.app"
           cd "$RUNNER_TEMP/ipa"
